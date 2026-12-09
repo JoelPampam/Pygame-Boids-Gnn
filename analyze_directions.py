@@ -1,10 +1,11 @@
+
+import argparse
 import torch
 
 from dataset import BoidsGraphDataset
 from model import BoidsGraphNet
 
 
-MODEL_PATH = "boids_gnn_v2.pt"
 DATA_PATH = "Data/dataset_1/processed/boids_log_2.pt"
 
 EPS = 1e-8
@@ -131,9 +132,29 @@ def summarize(name, values):
 
 def main():
 
+    # --------------------------------------------------------
+    # Select small or large model
+    # --------------------------------------------------------
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--model",
+        choices=["small", "large"],
+        default="small"
+    )
+
+    args = parser.parse_args()
+
+    MODEL_PATH = f"boids_gnn_v2_{args.model}.pt"
+
     print("=" * 60)
     print("LEARNED INTERACTION DIRECTION ANALYSIS")
     print("=" * 60)
+
+    print()
+    print(f"Selected model: {args.model.upper()}")
+    print(f"Model path: {MODEL_PATH}")
 
     dataset = BoidsGraphDataset(
         DATA_PATH
@@ -325,9 +346,6 @@ def main():
                     #
                     # Expected direction:
                     # AWAY from sender.
-                    #
-                    # sender-relative vector = r
-                    # away = -r
                     # -----------------------------------------
 
                     separation_ids = get_rule_ids(
@@ -395,7 +413,6 @@ def main():
                     # ALIGNMENT
                     #
                     # Expected direction:
-                    #
                     # v_sender - v_receiver
                     # -----------------------------------------
 

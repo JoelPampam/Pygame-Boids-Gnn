@@ -1,4 +1,6 @@
+import argparse
 import torch
+from torch.utils.data import Subset
 import torch.nn as nn
 from torch.optim import Adam
 
@@ -10,14 +12,16 @@ from model import BoidsGraphNet
 # SETTINGS
 # ============================================================
 
-TRAIN_PATH = "Data/dataset_1/processed/boids_log_1.pt"
+TRAIN_PATH = "Data/dataset_1/processed/boids_log_3.pt"
 VAL_PATH = "Data/dataset_1/processed/boids_log_2.pt"
 
 EPOCHS = 30
 BATCH_SIZE = 32
 LEARNING_RATE = 1e-3
 
-MODEL_SAVE_PATH = "boids_gnn_v2.pt"
+SMALL_SAMPLES = 3599
+LARGE_SAMPLES = 10000
+RANDOM_SEED = 42
 
 
 # ============================================================
@@ -230,6 +234,14 @@ def validate(
 
 def main():
 
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--size", choices=["small", "large"], required=True)
+    args = parser.parse_args()
+
+    torch.manual_seed(RANDOM_SEED)
+    num_samples = SMALL_SAMPLES if args.size == "small" else LARGE_SAMPLES
+    model_save_path = f"boids_gnn_v2_{args.size}.pt"
+
     print("=" * 60)
     print("BOIDS GRAPHNET BATCHED TRAINING")
     print("=" * 60)
@@ -240,6 +252,11 @@ def main():
     train_dataset = BoidsGraphDataset(
         TRAIN_PATH
     )
+
+    if len(train_dataset) < num_samples:
+        raise ValueError(f"Requested {num_samples} samples but only {len(train_dataset)} are available")
+    train_dataset = Subset(train_dataset, range(num_samples))
+    print(f"Training size: {args.size} ({len(train_dataset)} samples)")
 
     print()
     print("Loading validation data...")
@@ -308,7 +325,7 @@ def main():
 
             torch.save(
                 model.state_dict(),
-                MODEL_SAVE_PATH
+                model_save_path
             )
 
             print(
@@ -329,7 +346,7 @@ def main():
 
     print(
         f"Best model saved to: "
-        f"{MODEL_SAVE_PATH}"
+        f"{model_save_path}"
     )
 
 
