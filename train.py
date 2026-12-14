@@ -7,6 +7,8 @@ from torch.optim import Adam
 from dataset import BoidsGraphDataset
 from model import BoidsGraphNet
 
+from model_v3 import BoidsGraphNet as BoidsGraphNetV3
+
 
 # ============================================================
 # SETTINGS
@@ -23,6 +25,44 @@ SMALL_SAMPLES = 3599
 LARGE_SAMPLES = 10000
 RANDOM_SEED = 42
 
+ACTIVE_WEIGHT = 10.0
+INACTIVE_WEIGHT = 1.0
+DELTA_V_THRESHOLD = 1e-6
+
+
+# ============================================================
+# WEIGHTED MSE LOSS
+# ============================================================
+
+def weighted_mse_loss(prediction, target):
+
+    # Calculate the actual velocity change magnitude
+    delta_magnitude = torch.linalg.vector_norm(
+        target,
+        dim=1
+    )
+
+    # Identify observations with nonzero velocity changes
+    active_mask = delta_magnitude > DELTA_V_THRESHOLD
+
+    # Assign weights to each boid observation
+    weights = torch.where(
+        active_mask,
+        ACTIVE_WEIGHT,
+        INACTIVE_WEIGHT
+    )
+
+    # Calculate MSE for each boid
+    squared_error = (
+        (prediction - target) ** 2
+    ).mean(dim=1)
+
+    # Calculate normalized weighted MSE
+    loss = (
+        weights * squared_error
+    ).sum() / weights.sum()
+
+    return loss
 
 # ============================================================
 # CREATE BATCH
@@ -229,18 +269,100 @@ def validate(
 
 
 # ============================================================
+# ZERO PREDICTION BASELINE
+# ============================================================
+
+def zero_baseline(dataset):
+
+    total_loss = 0.0
+    num_batches = 0
+
+    with torch.no_grad():
+
+        for start in range(0, len(dataset), BATCH_SIZE):
+
+            end = min(start + BATCH_SIZE, len(dataset))
+
+            batch = create_batch(
+                dataset,
+                start,
+                end
+            )
+
+            mask = batch["boid_mask"]
+
+            target = batch["y"][mask]
+
+            prediction = torch.zeros_like(target)
+
+            loss = nn.functional.mse_loss(
+                prediction,
+                target
+            )
+
+            total_loss += loss.item()
+            num_batches += 1
+
+    return total_loss / num_batches
+
+# ============================================================
 # MAIN
 # ============================================================
 
 def main():
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--size", choices=["small", "large"], required=True)
+
+    parser.add_argument(
+        "--size",
+        choices=["small", "large"],
+        required=True
+    )
+
+    parser.add_argument(
+        "--experiment",
+        choices=[
+            "original",
+            "separation",
+            "separation_controlled",
+            "separation_weighted",
+            "separation_gated"
+        ],
+        default="original"
+    )
+
     args = parser.parse_args()
 
     torch.manual_seed(RANDOM_SEED)
+
     num_samples = SMALL_SAMPLES if args.size == "small" else LARGE_SAMPLES
-    model_save_path = f"boids_gnn_v2_{args.size}.pt"
+
+    if args.experiment == "separation_gated":
+        train_path = "Data/dataset_11/processed/boids_log_1.pt"
+        val_path = "Data/dataset_11/processed/boids_log_2.pt"
+        model_save_path = f"boids_gnn_v3_separation_gated_{args.size}.pt"
+
+    elif args.experiment == "separation_weighted":
+        train_path = "Data/dataset_11/processed/boids_log_1.pt"
+        val_path = "Data/dataset_11/processed/boids_log_2.pt"
+        model_save_path = f"boids_gnn_v2_separation_weighted_{args.size}.pt"
+
+    elif args.experiment == "separation_controlled":
+        train_path = "Data/dataset_11/processed/boids_log_1.pt"
+        val_path = "Data/dataset_11/processed/boids_log_2.pt"
+        model_save_path = f"boids_gnn_v2_separation_controlled_{args.size}.pt"
+
+    elif args.experiment == "separation":
+        train_path = "Data/dataset_10/processed/boids_log_1.pt"
+        val_path = "Data/dataset_10/processed/boids_log_2.pt"
+        model_save_path = f"boids_gnn_v2_separation_{args.size}.pt"
+
+    else:
+        train_path = TRAIN_PATH
+        val_path = VAL_PATH
+        model_save_path = f"boids_gnn_v2_{args.size}.pt"
+
+    print(f"Experiment: {args.experiment}")
 
     print("=" * 60)
     print("BOIDS GRAPHNET BATCHED TRAINING")
@@ -250,7 +372,7 @@ def main():
     print("Loading training data...")
 
     train_dataset = BoidsGraphDataset(
-        TRAIN_PATH
+        train_path
     )
 
     if len(train_dataset) < num_samples:
@@ -262,12 +384,29 @@ def main():
     print("Loading validation data...")
 
     val_dataset = BoidsGraphDataset(
-        VAL_PATH
+        val_path
     )
 
-    model = BoidsGraphNet()
+    print()
+    print("Calculating zero-prediction baseline...")
+
+    baseline_loss = zero_baseline(val_dataset)
+
+    print(f"Zero baseline MSE: {baseline_loss:.8f}")
+
+    if args.experiment == "separation_gated":
+        model = BoidsGraphNetV3()
+        print("Architecture: V3 (Gated)")
+    else:
+        model = BoidsGraphNet()
+        print("Architecture: V2")
 
     loss_function = nn.MSELoss()
+
+    if args.experiment == "separation_weighted":
+        train_loss_function = weighted_mse_loss
+    else:
+        train_loss_function = loss_function
 
     optimizer = Adam(
         model.parameters(),
@@ -304,7 +443,7 @@ def main():
             model,
             train_dataset,
             optimizer,
-            loss_function
+            train_loss_function
         )
 
         val_loss = validate(
@@ -348,6 +487,17 @@ def main():
         f"Best model saved to: "
         f"{model_save_path}"
     )
+
+    if baseline_loss > 0:
+
+        improvement = (
+            (baseline_loss - best_val_loss)
+            / baseline_loss
+        ) * 100
+
+    print(f"Zero baseline MSE: {baseline_loss:.8f}")
+    print(f"Model validation MSE: {best_val_loss:.8f}")
+    print(f"Improvement over baseline: {improvement:.2f}%")
 
 
 if __name__ == "__main__":

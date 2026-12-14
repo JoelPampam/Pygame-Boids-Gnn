@@ -50,6 +50,10 @@ import time
 #run Python Experiments.py --set Name=value to give it a specific constraint
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 MAIN_PY = os.path.join(PROJECT_ROOT, "Pygame-Boids-GNN.py")
+CONTROLLED_MAIN_PY = os.path.join(
+    os.path.dirname(MAIN_PY),
+    "Pygame-Boids-Controlled.py"
+)
 DATA_DIR = os.path.join(PROJECT_ROOT, "Data")
 
 #About 1 minute
@@ -318,7 +322,19 @@ def main():
                          help="Narrow/widen the sampling range for a parameter (repeatable, "
                               "only for new datasets, not --add). "
                               "Example: --range COHESION_WEIGHT=0.001,0.0015")
+    parser.add_argument(
+        "--controlled",
+        action="store_true",
+        help="Use the controlled boids simulator"
+    )
     args = parser.parse_args()
+
+    global MAIN_PY
+
+    if args.controlled:
+        MAIN_PY = CONTROLLED_MAIN_PY
+
+    print(f"Simulator: {MAIN_PY}")
 
     if args.add and (args.set or args.ranges):
         sys.exit("--set/--range only apply when creating a new dataset, not with --add "

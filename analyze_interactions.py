@@ -4,6 +4,7 @@ import torch
 
 from dataset import BoidsGraphDataset
 from model import BoidsGraphNet
+from model_v3 import BoidsGraphNet as BoidsGraphNetV3
 
 
 DATA_PATH = "Data/dataset_1/processed/boids_log_2.pt"
@@ -54,9 +55,36 @@ def main():
         default="small"
     )
 
+    parser.add_argument(
+        "--experiment",
+        choices=[
+            "original",
+            "separation",
+            "separation_controlled",
+            "separation_gated"
+        ],
+        default="original"
+    )
+
     args = parser.parse_args()
 
-    MODEL_PATH = f"boids_gnn_v2_{args.model}.pt"
+    if args.experiment == "separation_gated":
+        MODEL_PATH = f"boids_gnn_v3_separation_gated_{args.model}.pt"
+        data_path = "Data/dataset_11/processed/boids_log_2.pt"
+
+    elif args.experiment == "separation_controlled":
+        MODEL_PATH = f"boids_gnn_v2_separation_controlled_{args.model}.pt"
+        data_path = "Data/dataset_11/processed/boids_log_2.pt"
+
+    elif args.experiment == "separation":
+        MODEL_PATH = f"boids_gnn_v2_separation_{args.model}.pt"
+        data_path = "Data/dataset_10/processed/boids_log_2.pt"
+
+    else:
+        MODEL_PATH = f"boids_gnn_v2_{args.model}.pt"
+        data_path = DATA_PATH
+
+    print(f"Experiment: {args.experiment}")
 
     print("=" * 60)
     print("LEARNED INTERACTION ANALYSIS")
@@ -71,14 +99,17 @@ def main():
     # --------------------------------------------------------
 
     dataset = BoidsGraphDataset(
-        DATA_PATH
+        data_path
     )
 
     # --------------------------------------------------------
     # Load trained model
     # --------------------------------------------------------
 
-    model = BoidsGraphNet()
+    if args.experiment == "separation_gated":
+        model = BoidsGraphNetV3()
+    else:
+        model = BoidsGraphNet()
 
     model.load_state_dict(
         torch.load(

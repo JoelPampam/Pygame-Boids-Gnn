@@ -38,6 +38,8 @@ asymmetric.
 
 ## Contents
 
+- [Separation-only research phase (December 2026)](#separation-only-research-phase-december-2026)
+
 -   [Research objective](#research-objective)
 
 -   [Current experiment](#current-experiment)
@@ -94,7 +96,7 @@ graph model can become scientifically interpretable.
 
 For agent (i), the immediate prediction target is:
 
-\[ \Delta v_i(t) = v_i(t+1)-v_i(t) \]
+\\[ \Delta v_i(t) = v_i(t+1)-v_i(t) \\]
 
 The model observes the current state and pairwise relationships between
 
@@ -113,6 +115,8 @@ against them afterward.
 ---
 
 ## Current experiment
+
+The latest phase is the separation-only study in datasets 10 and 11; the dataset 1 experiment below is retained as historical context. See [Separation-only research phase](#separation-only-research-phase-december-2026).
 
 The current dataset (`Data/dataset_1`) contains three independent trajectories generated under the same simulator configuration with different random seeds.
 
@@ -227,7 +231,7 @@ The processed representation stores:
 
 The target is calculated as:
 
-\[ \Delta v(t)=v(t+1)-v(t) \]
+\\[ \Delta v(t)=v(t+1)-v(t) \\]
 
 ### Observed preprocessing output
 
@@ -279,13 +283,13 @@ self-edges.
 
 With 37 entities:
 
-\[ 37(37-1)=1332 \]
+\\[ 37(37-1)=1332 \\]
 
 directed edges are created per timestep.
 
 An edge is interpreted as:
 
-\[ j \rightarrow i \]
+\\[ j \rightarrow i \\]
 
 where (j) is the sender and (i) is the receiver.
 
@@ -342,7 +346,7 @@ tensor([3.9664, 0.1371])
 
 The current model predicts:
 
-\[ \widehat{\Delta v_i} \]
+\\[ \widehat{\Delta v_i} \\]
 
 rather than directly predicting absolute next position.
 
@@ -366,17 +370,17 @@ structure.
 
 For each directed edge:
 
-\[ m\\_{j\rightarrow i} =
+\\[ m\\\\_{j\rightarrow i} =
 
-\text{EdgeModel}(h_i,h_j,e\\_{ji}) \]
+\text{EdgeModel}(h_i,h_j,e\\\\_{ji}) \\]
 
 Incoming messages were summed:
 
-\[ M_i=\sum*\*j m\**{j\rightarrow i} \]
+\\[ M_i=\sum*\\*j m\\**{j\rightarrow i} \\]
 
 A nonlinear node network then produced the final prediction:
 
-\[ \widehat{\Delta v_i} = \text{NodeModel}(h_i,M_i) \]
+\\[ \widehat{\Delta v_i} = \text{NodeModel}(h_i,M_i) \\]
 
 ### V1 edge network
 
@@ -414,7 +418,7 @@ After feature normalization:
 Predicted delta velocity: torch.Size([37,2])
 Learned edge interactions: torch.Size([1332,2])
 First predicted delta-v:
-tensor([-0.1191, 0.0606], grad_fn=\<SelectBackward0>)
+tensor([-0.1191, 0.0606], grad_fn=\\\<SelectBackward0>)
 Actual delta-v:
 tensor([3.9664, 0.1371])
 First 5 learned interactions:
@@ -422,7 +426,7 @@ tensor([[ 0.0718, -0.0679],
         [ 0.0856, -0.0889],
         [ 0.0643, -0.1141],
         [ 0.0130, -0.1090],
-        [ 0.0615, -0.1397]], grad_fn=\<SliceBackward0>)
+        [ 0.0615, -0.1397]], grad_fn=\\\<SliceBackward0>)
 ```
 
 ### Interpretability problem in V1
@@ -449,19 +453,19 @@ to the final predicted velocity change.
 
 For each edge:
 
-\[ m\\_{j\rightarrow i} =
+\\[ m\\\\_{j\rightarrow i} =
 
-\text{EdgeModel}(h_i,h_j,e\\_{ji}) \]
+\text{EdgeModel}(h_i,h_j,e\\\\_{ji}) \\]
 
 The final prediction is:
 
-\[ \widehat{\Delta v_i} = s_i+\sum\*j
+\\[ \widehat{\Delta v_i} = s_i+\sum\\*j
 
-m\*{j\rightarrow i} \]
+m\\*{j\rightarrow i} \\]
 
 where:
 
--   (m\\_{j\rightarrow i}) is the learned pairwise interaction
+-   (m\\\\_{j\rightarrow i}) is the learned pairwise interaction
 
     contribution
 
@@ -574,22 +578,22 @@ The trained model was compared with a zero-change baseline that
 
 predicts:
 
-\[ \widehat{\Delta v}=0 \]
+\\[ \widehat{\Delta v}=0 \\]
 
 Observed output:
 
 ```text
-\============================================================
+\\============================================================
 TRAINING TRAJECTORY
-\============================================================
+\\============================================================
 GNN MSE:            0.156869
 Zero-change MSE:    0.172467
 MAE:                0.235893
 RMSE:               0.396067
 Improvement vs zero: 9.04%
-\============================================================
+\\============================================================
 VALIDATION TRAJECTORY
-\============================================================
+\\============================================================
 GNN MSE:            0.148019
 Zero-change MSE:    0.158375
 MAE:                0.226946
@@ -611,23 +615,23 @@ hidden interaction rules.
 
 The magnitude of each learned edge message,
 
-\[ \|m\\_{j\rightarrow i}\|, \]
+\\[ \|m\\\\_{j\rightarrow i}\|, \\]
 
 was compared between simulator-labeled active and inactive rule edges.
 
 Observed output:
 
 ```text
-\============================================================
+\\============================================================
 LEARNED INTERACTION ANALYSIS
-\============================================================
+\\============================================================
 Loading Data/dataset_1/processed/boids_log_2.pt
 Loaded 3599 graph samples.
 Loaded trained model.
 Analyzing validation trajectory...
-\============================================================
+\\============================================================
 RESULTS
-\============================================================
+\\============================================================
 SEPARATION
 ------------------------------------------------------------
 Active edges:   548844
@@ -664,9 +668,9 @@ Active median magnitude: 0.058683
 Inactive mean magnitude:   0.059830
 Inactive median magnitude: 0.054565
 Active / inactive ratio: 1.016x
-\============================================================
+\\============================================================
 ANALYSIS COMPLETE
-\============================================================
+\\============================================================
 ```
 
 Alignment-active edges had the largest magnitude difference in V1, but
@@ -706,9 +710,9 @@ Cosine similarity interpretation:
 Observed V1 output:
 
 ```text
-\============================================================
+\\============================================================
 LEARNED INTERACTION DIRECTION ANALYSIS
-\============================================================
+\\============================================================
 Loading Data/dataset_1/processed/boids_log_2.pt
 Loaded 3599 graph samples.
 Analyzing learned interaction directions...
@@ -720,9 +724,9 @@ Timestep 2000/3599
 Timestep 2500/3599
 Timestep 3000/3599
 Timestep 3500/3599
-\============================================================
+\\============================================================
 DIRECTION RESULTS
-\============================================================
+\\============================================================
 SEPARATION — expected away from neighbor
 ------------------------------------------------------------
 Samples: 548844
@@ -751,9 +755,9 @@ Mean cosine similarity:   -0.123606
 Median cosine similarity: -0.284512
 Positive direction:       41.65%
 Cosine > 0.5:             29.39%
-\============================================================
+\\============================================================
 ANALYSIS COMPLETE
-\============================================================
+\\============================================================
 ```
 
 These values showed that V1's latent edge messages were not directly
@@ -771,9 +775,9 @@ pairwise edge outputs directly additive.
 Observed training output:
 
 ```text
-\============================================================
+\\============================================================
 BOIDS GRAPHNET BATCHED TRAINING
-\============================================================
+\\============================================================
 Loading training data...
 Loading Data/dataset_1/processed/boids_log_1.pt
 Loaded 3599 graph samples.
@@ -824,9 +828,9 @@ Epoch 27/30 | Train Loss: 0.166072 | Val Loss: 0.154012
 Epoch 28/30 | Train Loss: 0.166742 | Val Loss: 0.161124
 Epoch 29/30 | Train Loss: 0.161917 | Val Loss: 0.166094
 Epoch 30/30 | Train Loss: 0.161831 | Val Loss: 0.169504
-\============================================================
+\\============================================================
 TRAINING COMPLETE
-\============================================================
+\\============================================================
 Best validation loss: 0.154012
 Best model saved to: boids_gnn_v2.pt
 ```
@@ -839,7 +843,7 @@ constraint.
 
   Model     Best validation MSE
 
-**&#xA0; ------- ---------------------**
+**\  ------- ---------------------**
 
   V1                   0.148340
 
@@ -854,16 +858,16 @@ Relative increase from V1 to V2 is approximately 3.8%.
 Observed output:
 
 ```text
-\============================================================
+\\============================================================
 LEARNED INTERACTION ANALYSIS
-\============================================================
+\\============================================================
 Loading Data/dataset_1/processed/boids_log_2.pt
 Loaded 3599 graph samples.
 Loaded trained model.
 Analyzing validation trajectory...
-\============================================================
+\\============================================================
 RESULTS
-\============================================================
+\\============================================================
 SEPARATION
 ------------------------------------------------------------
 Active edges:   548844
@@ -900,9 +904,9 @@ Active median magnitude: 0.026851
 Inactive mean magnitude:   0.026549
 Inactive median magnitude: 0.024708
 Active / inactive ratio: 1.022x
-\============================================================
+\\============================================================
 ANALYSIS COMPLETE
-\============================================================
+\\============================================================
 ```
 
 Magnitude alone did not separate active boid-rule edges in V2. This
@@ -916,9 +920,9 @@ reinforces the need to inspect **direction**, not only magnitude.
 Observed output:
 
 ```text
-\============================================================
+\\============================================================
 LEARNED INTERACTION DIRECTION ANALYSIS
-\============================================================
+\\============================================================
 Loading Data/dataset_1/processed/boids_log_2.pt
 Loaded 3599 graph samples.
 Analyzing learned interaction directions...
@@ -930,9 +934,9 @@ Timestep 2000/3599
 Timestep 2500/3599
 Timestep 3000/3599
 Timestep 3500/3599
-\============================================================
+\\============================================================
 DIRECTION RESULTS
-\============================================================
+\\============================================================
 SEPARATION — expected away from neighbor
 ------------------------------------------------------------
 Samples: 548844
@@ -961,22 +965,22 @@ Mean cosine similarity:   0.152166
 Median cosine similarity: 0.235496
 Positive direction:       60.68%
 Cosine > 0.5:             36.87%
-\============================================================
+\\============================================================
 ANALYSIS COMPLETE
-\============================================================
+\\============================================================
 ```
 
 ---
 
 ## V1 vs V2 directional comparison
 
-**&#xA0; ------------------------------------------------------------------------**
+**\  ------------------------------------------------------------------------**
 
   Rule         V1 mean cosine V2 mean cosine    V2 positive   V2 cosine \>
 
                                                   direction            0.5
 
-**&#xA0; ------------ -------------- -------------- -------------- --------------**
+**\  ------------ -------------- -------------- -------------- --------------**
 
   Separation        -0.028537      -0.009788         49.29%         30.92%
 
@@ -986,9 +990,9 @@ ANALYSIS COMPLETE
 
   Predator          -0.123606   **0.152166**     **60.68%**         36.87%
 
-  avoidance                                                &#x20;
+  avoidance                                                \ 
 
-  ------------------------------------------------------------------------
+**  ------------------------------------------------------------------------**
 
 The largest change is alignment:
 
@@ -1070,6 +1074,153 @@ Alignment shows the clearest improvement within the dataset-size experiment. Sep
 
 ---
 
+## Separation-only research phase (December 2026)
+
+**Status:** Completed initial separation ablations and V3 gate diagnostics. Separation has not been recovered. The next task is a small-subset overfitting diagnostic, not another full training run.
+
+### Dataset design
+
+| Dataset | Simulator | Training states / transitions | Validation states / transitions | Entities |
+|---|---|---|---|---|
+| 10 | Original | 10,001 / 10,000 | 3,600 / 3,599 | 36 boids |
+| 11 | Controlled | 10,001 / 10,000 | 3,600 / 3,599 | 36 boids |
+
+Both use training seed `12345`, validation seed `54321`, separation radius 35 pixels, separation weight 0.02, wrap borders, and no leaders or predators. Cohesion, alignment, leader following, wandering, waypoint and predator avoidance weights are zero. No obstacle events were observed in the original separation training run. The graph has 1,260 directed edges per state, with no self-edges. Rule labels are evaluation-only; disabled rules may still have logged neighbor lists.
+
+### Controlled simulator implementation
+
+`Pygame-Boids-Controlled.py` preserves the original simulator separately and changes three mechanisms: synchronous boid updates from copies of the same pre-update state, minimum-image displacement for separation and neighborhood detection, and removal of boid speed clamping. `Experiments.py --controlled` selects this simulator. Use the flag again when adding runs; simulator selection is not stored in the configuration JSON. The deep-copy implementation is computationally expensive. Other rule implementations have not yet been adapted or verified for controlled experiments.
+
+For wrapped sender-minus-receiver displacement $d_{ji}$, the controlled separation target is
+
+$$\Delta v_i=-0.02\sum_{j\ne i,\;\|d_{ji}\|<35}d_{ji}.$$
+
+`verify_separation.py` independently reconstructs this equation from logged positions and compares it with observed velocity differences. This uses the known rule for verification only, not training.
+
+| Verification metric | Training | Validation |
+|---|---:|---:|
+| MSE | 0.0000000002 | 0.0000000001 |
+| MAE | 0.0000032626 | 0.0000025927 |
+| Maximum absolute error | 0.0001000000 | 0.0001000000 |
+| Active boid transitions | 35,229 | 9,965 |
+| Inactive boid transitions | 324,771 | 119,599 |
+| Active fraction | 9.79% | 7.69% |
+| Inactive target MSE | 0 (reported precision) | 0 (reported precision) |
+| Minimum speed | 0.015440 | 0.015948 |
+| Maximum speed | 14.346033 | 10.094008 |
+| Mean speed | 3.197378 | 2.645390 |
+| Median speed | 2.777739 | 2.413557 |
+
+Agreement is consistent with CSV rounding. The original dataset had 11,438 active boid records out of 360,036 recorded training states (3.18%); this is a state count, not an edge count. The controlled changes were made together, so their individual effects cannot be isolated.
+
+### Weighted loss (V2)
+
+The weighted experiment uses dataset 11 and the unchanged V2 architecture. A boid target with L2 norm greater than `1e-6` receives weight 10; all others receive weight 1. The training objective is the weighted sum of per-node component-averaged squared errors divided by the sum of weights. This uses observed velocity changes, not simulator neighbor labels. Validation and checkpoint selection remain ordinary MSE.
+
+### Model V3: learnable interaction gate
+
+`model_v3.py` retains the V2 EdgeModel (19 → 64 → 64 → 2) and SelfModel (7 → 32 → 32 → 2). A separate GateModel receives the same 19 edge inputs and uses 19 → 32 → 32 → 1 with ReLU hidden layers and sigmoid output.
+
+$$g_{ji}=\sigma(\mathrm{GateMLP}(h_i,h_j,e_{ji}))$$
+
+$$\widehat{\Delta v_i}=s_i+\sum_{j\ne i}g_{ji}m_{ji}$$
+
+The returned edge messages are the gated vectors. No known radius, neighbor labels, or sparsity penalty is supplied. A gate can change magnitude but cannot directly rotate a message. Gate and edge networks can compensate for each other, so the decomposition is not uniquely identifiable.
+
+`test_model_v3.py` verified shapes `[36,7]` (nodes), `[1260,5]` (edge features), `[36,2]` (prediction), `[1260,2]` (messages), `[1260,1]` (gates). All three modules had finite, nonzero gradients. Initial first-graph gate min/max/mean were 0.5093764 / 0.5369071 / 0.5255321; initial loss was 1.43858850.
+
+### Separation prediction results
+
+All four large experiments use 10,000 training graphs, 3,599 validation graphs, 30 epochs, batch size 32, Adam, learning rate 0.001 and seed 42. V3 adds parameters and changes initialization order. Checkpoints are selected by unweighted validation MSE.
+
+| Experiment | Dataset | Validation MSE | Zero baseline | Improvement |
+|---|---:|---:|---:|---:|
+| V2 separation | 10 | 0.00841447 | 0.00749582 | -12.26% |
+| V2 controlled | 11 | 0.01346875 | 0.01316324 | -2.32% |
+| V2 weighted | 11 | 0.01385765 | 0.01316324 | -5.28% |
+| V3 gated | 11 | 0.01317146 | 0.01316324 | -0.06% |
+
+| Experiment | Active count | Active model MSE | Active zero MSE | Active improvement | Inactive count | Inactive model MSE | Inactive zero MSE |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| V2 separation | 6949 | 0.12240322 | 0.12273256 | +0.27% | 122615 | 0.00196878 | 0.00098546 |
+| V2 controlled | 9965 | 0.17102504 | 0.17100110 | -0.01% | 119599 | 0.00032967 | 0 |
+| V2 weighted | 9965 | 0.17108603 | 0.17100110 | -0.05% | 119599 | 0.00074572 | 0 |
+| V3 gated | 9965 | 0.17092219 | 0.17100110 | +0.05% | 119599 | 0.00001546 | 0 |
+
+Inactive percentage improvement against a zero baseline is undefined for dataset 11. V3 reduces inactive error by 95.31% relative to V2 controlled, but active error is essentially unchanged. Overall training-script MSE averages batch losses; grouped analysis averages individual boid errors, so totals need not match exactly. Raw MSE across datasets 10 and 11 is not directly comparable.
+
+### Separation edge magnitude and direction
+
+| Experiment | Active edges | Inactive edges | Active mean | Active median | Inactive mean | Inactive median | Ratio |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| V2 separation | 7168 | 4527572 | 0.007346 | 0.007141 | 0.007140 | 0.007060 | 1.029x |
+| V2 controlled | 10222 | 4524518 | 0.008681 | 0.007881 | 0.008317 | 0.007620 | 1.044x |
+| V3 gated | 10222 | 4524518 | 0.000555 | 0.000309 | 0.000351 | 0.000207 | 1.580x |
+
+| Experiment | Samples | Mean cosine | Median cosine | Positive | Cosine > 0.5 |
+|---|---:|---:|---:|---:|---:|
+| V2 separation | 7168 | 0.016978 | 0.020110 | 50.77% | 35.03% |
+| V2 controlled | 10222 | 0.013680 | 0.019201 | 50.50% | 33.44% |
+| V3 gated | 10222 | 0.061279 | 0.137554 | 54.51% | 36.32% |
+
+Weighted-model edge magnitude and direction analyses are **pending**. Cohesion and alignment outputs from these runs are not evidence of recovery because their forces were disabled. V3 improves the ratio but reduces active and inactive magnitudes by approximately 93.61% and 95.78%, respectively, compared with V2 controlled. Direction remains weak.
+
+### Learned gate analysis
+
+`analyze_gates.py` evaluates the trained V3 gate on dataset 11 validation edges.
+
+| Metric | Active | Inactive |
+|---|---:|---:|
+| Samples | 10222 | 4524518 |
+| Mean | 0.02973044 | 0.01864923 |
+| Median | 0.02371044 | 0.01479077 |
+| Minimum | 0.00106681 | 0.00057353 |
+| Maximum | 0.22676377 | 0.32237363 |
+| Below 0.1 | 98.30% | 99.72% |
+| Above 0.5 | 0.00% | 0.00% |
+
+Active/inactive mean gate ratio: **1.5942x**. Both groups are strongly suppressed, consistent with gate collapse. This is not proof that gating alone caused the prediction behavior: raw edge messages and self contributions may also compensate.
+
+### Reproduction commands
+
+The experiment used Python 3.11 with Pygame 2.6.1 for simulation and a Python 3.14 virtual environment with PyTorch for learning. The following PowerShell command creates a new dataset; its number depends on existing folders. To reproduce dataset 11 exactly, retain its saved configuration and use the controlled simulator and original seeds.
+
+```powershell
+py -3.11 Experiments.py --controlled --steps 10001 --seed 12345 `
+    --set SEPARATION_WEIGHT=0.02 --set SEPARATION_RADIUS=35 `
+    --set COHESION_WEIGHT=0 --set ALIGNMENT_WEIGHT=0 `
+    --set NUM_LEADERS=0 --set LEADER_FOLLOW_WEIGHT=0 `
+    --set LEADER_WANDER_FORCE=0 --set WAYPOINT_WEIGHT=0 `
+    --set NUM_PREDATORS=0 --set PREDATOR_AVOID_WEIGHT=0 `
+    --set MIN_SPEED=1 --set MAX_SPEED=4 --set BORDER_MODE=wrap
+py -3.11 Experiments.py --controlled --add Data/dataset_11 --steps 3600 --seed 54321
+python preprocess.py Data/dataset_11
+python train.py --size large --experiment separation
+python train.py --size large --experiment separation_controlled
+python train.py --size large --experiment separation_weighted
+python test_model_v3.py
+python train.py --size large --experiment separation_gated
+python analyze_prediction_error.py
+python analyze_interactions.py --model large --experiment separation_gated
+python analyze_directions.py --model large --experiment separation_gated
+python analyze_gates.py
+```
+
+The `separation` training command requires preprocessed dataset 10 (original simulator, same explicit overrides, no `--controlled`). Do not regenerate existing runs accidentally. `verify_separation.py` and `analyze_prediction_error.py` use configured paths; verify these before running. At the stopping point the prediction-error script selects V3. The weighted edge-analysis CLI option has not been implemented. Checkpoints:
+
+- `boids_gnn_v2_separation_large.pt`
+- `boids_gnn_v2_separation_controlled_large.pt`
+- `boids_gnn_v2_separation_weighted_large.pt`
+- `boids_gnn_v3_separation_gated_large.pt`
+
+### Findings, limitations and next starting point
+
+The controlled simulator verifies the target dynamics, but none of the separation models beats its zero baseline overall. V3 is closest and reduces inactive error substantially, without meaningful active-rule recovery. Only 0.225% of dataset 11 validation edges are active (about 443 inactive per active edge). The normalized separation radius is 35/900 = 0.03889. Extreme imbalance, feature scaling, sequential training batches, and non-identifiability of self/edge/gate contributions are hypotheses requiring separate tests, not established causes. Validation trajectories are used for checkpoint selection, and results lack replicated seeds and independent test trajectories.
+
+**Resume here:** create a separate `test_overfit.py` (not yet implemented), select 32 training graphs with nonzero observed velocity changes, repeatedly optimize V3 on those same graphs, and compare training MSE with the zero baseline and inspect active/inactive errors and edge directions. A successful fit establishes capacity on that subset, not generalization or unique rule recovery. A failed fit motivates optimization and scaling checks. Then test feature scaling and removal of SelfModel separately, keeping the existing checkpoints intact. Consider V4 only after diagnostics. Finish weighted edge analyses, replicate with matched update budgets and independent test trajectories, and verify other isolated rules before extending to mixed behaviors or Isaac Sim.
+
+---
+
 ## Interpretation of current results
 
 ### 1. The GNN learns predictive dynamics
@@ -1106,7 +1257,7 @@ Its prediction performance remained close to V1, but alignment
 
 interpretability changed dramatically:
 
-\[ 0.002271 \rightarrow 0.540992 \]
+\\[ 0.002271 \rightarrow 0.540992 \\]
 
 in mean directional cosine similarity.
 
@@ -1120,7 +1271,7 @@ physically/behaviorally meaningful.
 
 Alignment naturally relates to pairwise relative velocity:
 
-\[ v_j-v_i \]
+\\[ v_j-v_i \\]
 
 which is directly represented in the edge features.
 
@@ -1165,7 +1316,7 @@ The large model receives 9,390 optimizer updates versus 3,390 for the small mode
 
 Cohesion toward an individual neighbor is a proxy for the simulator's neighborhood-level behavior. Overlapping rules and the non-unique decomposition into self and edge contributions limit claims of exact rule recovery. Edge samples within a trajectory are correlated and should not be treated as independent experimental replicates.
 
-The current experiment is an early research result and has several
+The original multi-rule experiment is an early research result and has several
 
 important limitations.
 
@@ -1179,7 +1330,7 @@ This tests new-trajectory generalization, not generalization to
 
 completely different behavior parameters.
 
-### Only one configuration is currently reported
+### Limited configuration coverage
 
 A larger study should train/evaluate across many randomized
 
@@ -1228,6 +1379,8 @@ than assumed.
 ---
 
 ## Next experiments
+
+**Updated priority:** the separation-only ablation has been completed. Resume with the small-subset overfitting diagnostic described in the December 2026 phase above. The following earlier roadmap is retained for context and longer-term work.
 
 Repeat the dataset-size comparison across random seeds and matched optimizer-update budgets. Include a predator-avoidance-focused ablation and evaluate on additional held-out trajectories.
 
@@ -1406,13 +1559,13 @@ configuration, experiment generator, and raw logging formats.
 
 Every boid follows the three classic flocking rules ---
 
-\\*\\*\\*\\*separation\\*\\*\\*\\*, \\*\\*\\*\\*cohesion\\*\\*\\*\\*,
+\\\**\\\\**\\\**\\\\**separation\\\**\\\\**\\\**\\\\**, \\\**\\\\**\\\**\\\\**cohesion\\\**\\\\**\\\**\\\\**,
 
-\\*\\*\\*\\*alignment\\*\\*\\*\\* --- computed against
+\\\**\\\\**\\\**\\\\**alignment\\\**\\\\**\\\**\\\\** --- computed against
 
 every other boid within the relevant radius. On top of that:
 
--   \\*\\*\\*\\*Leaders & followers\\*\\*\\*\\* --- a subset of boids are
+-   \\\**\\\\**\\\**\\\\**Leaders & followers\\\**\\\\**\\\**\\\\** --- a subset of boids are
 
     designated leaders. Leaders wander and patrol a fixed list of
 
@@ -1424,11 +1577,11 @@ every other boid within the relevant radius. On top of that:
 
     route without every boid needing waypoint logic.
 
--   \\*\\*\\*\\*Predators\\*\\*\\*\\* --- chase the nearest boid; boids flee any
+-   \\\**\\\\**\\\**\\\\**Predators\\\**\\\\**\\\**\\\\** --- chase the nearest boid; boids flee any
 
     predator within their avoidance radius.
 
--   \\*\\*\\*\\*Obstacles\\*\\*\\*\\* --- placed live by clicking during the
+-   \\\**\\\\**\\\**\\\\**Obstacles\\\**\\\\**\\\**\\\\** --- placed live by clicking during the
 
     simulation (left-click to add, right-click to remove nearest,
 
@@ -1440,7 +1593,7 @@ every other boid within the relevant radius. On top of that:
 
     collision resolution against obstacles).
 
--   \\*\\*\\*\\*World borders\\*\\*\\*\\* --- two modes: `wrap` (classic torus
+-   \\\**\\\\**\\\**\\\\**World borders\\\**\\\\**\\\**\\\\** --- two modes: `wrap` (classic torus
 
     --- exit one edge, re-enter the opposite one) and `bounded`
 
@@ -1549,7 +1702,7 @@ waypoints, predators, world border, and
 logging/output paths. Each one is read like:
 
 ```python
-SEPARATION_RADIUS = \*\_env_int("BOIDS_SEPARATION_RADIUS", 35)*
+SEPARATION_RADIUS = \**\\_env_int("BOIDS_SEPARATION_RADIUS", 35)**
 ```
 
 --- i.e. it uses the `BOIDS_SEPARATION_RADIUS` environment variable if
@@ -1586,7 +1739,7 @@ uses for fast batch generation.
 
     python Experiments.py --show                             # open the window and watch it run (not headless)
 
-\\*\\*\\*\\*Steps ↔ time:\\*\\*\\*\\* the simulation logs `FPS` (60) steps per
+\\\**\\\\**\\\**\\\\**Steps ↔ time:\\\**\\\\**\\\**\\\\** the simulation logs `FPS` (60) steps per
 
 second of **simulated** time --- so `--steps 3600` ≈ 1 minute
 
@@ -1596,7 +1749,7 @@ headless mode this finishes in well under that in
 
 real wall-clock time, since there's no 60fps cap.
 
-\\*\\*\\*\\*No `--add`\\*\\*\\*\\* → picks a brand-new randomized configuration
+\\\**\\\\**\\\**\\\\**No `--add`\\\**\\\\**\\\**\\\\** → picks a brand-new randomized configuration
 
 (see the ranges in `Experiments.py`'s `FLOAT_RANGES` /
 
@@ -1608,7 +1761,7 @@ e.g. `separation ≤ cohesion ≤ alignment` radius,
 
 `Data/dataset_N/` folder with run `boids_log_1`.
 
-\\*\\*\\*\\*`--add Data/dataset_N`\\*\\*\\*\\* → reuses that folder's exact
+\\\**\\\\**\\\**\\\\**`--add Data/dataset_N`\\\**\\\\**\\\**\\\\** → reuses that folder's exact
 
 stored parameters (read from its `config.json`) and adds the
 
@@ -1622,13 +1775,13 @@ building up multiple trajectories per configuration
 
 without them being literally identical.
 
-\\*\\*\\*\\*`--seed`\\*\\*\\*\\* → pins the RNG seed for that run. Because
+\\\**\\\\**\\\**\\\\**`--seed`\\\**\\\\**\\\**\\\\** → pins the RNG seed for that run. Because
 
 `main.py` calls `random.seed(RANDOM_SEED)` before creating any
 
 boids/predators, an identical config + identical seed reproduces a
 
-\\*\\*\\*\\*byte-identical\\*\\*\\*\\* CSV/bin pair. Use this to
+\\\**\\\\**\\\**\\\\**byte-identical\\\**\\\\**\\\**\\\\** CSV/bin pair. Use this to
 
 regenerate a specific past run exactly
 
@@ -1682,9 +1835,9 @@ csv/bin files are of course unaffected).
 
 ## Data format
 
-Every step, one row/record is written \\*\\*\\*\\*per boid\\*\\*\\*\\* and
+Every step, one row/record is written \\\**\\\\**\\\**\\\\**per boid\\\**\\\\**\\\**\\\\** and
 
-\\*\\*\\*\\*per predator\\*\\*\\*\\*. Obstacles get exactly two records total
+\\\**\\\\**\\\**\\\\**per predator\\\**\\\\**\\\**\\\\**. Obstacles get exactly two records total
 
 (created / removed) rather than one per step, since they're static.
 
@@ -1746,13 +1899,13 @@ zone (`radius + 30`) --- populated for boids **and** predators \|
 
 contact/overlap with --- boids only, always blank for predators \|
 
-\| `radius` \| Obstacle radius --- \\*\\*\\*\\*only populated on obstacle
+\| `radius` \| Obstacle radius --- \\\**\\\\**\\\**\\\\**only populated on obstacle
 
-rows\\*\\*\\*\\* \|
+rows\\\**\\\\**\\\**\\\\** \|
 
-\| `event` \| `created` or `removed` --- \\*\\*\\*\\*only populated on
+\| `event` \| `created` or `removed` --- \\\**\\\\**\\\**\\\\**only populated on
 
-obstacle rows\\*\\*\\*\\* \|
+obstacle rows\\\**\\\\**\\\**\\\\** \|
 
 \| `border_mode` \| `wrap` or `bounded` --- the border mode active at
 
@@ -1778,7 +1931,7 @@ flat sequence of variable-length records (little-endian) --- there's no
 
 fixed record size, since neighbor-id lists
 
-vary, so \\*\\*\\*\\*it must be parsed sequentially from the start\\*\\*\\*\\*.
+vary, so \\\**\\\\**\\\**\\\\**it must be parsed sequentially from the start\\\**\\\\**\\\**\\\\**.
 
 Per record:
 
@@ -1838,7 +1991,7 @@ A minimal reader in Python:
 
 ```python
 import struct
-HEADER_FMT = "\<IBIffffBBiiBfB"
+HEADER_FMT = "\\\<IBIffffBBiiBfB"
 HEADER_SIZE = struct.calcsize(HEADER_FMT)
 def read_records(path):
     with open(path, "rb") as f:
@@ -1846,16 +1999,16 @@ def read_records(path):
     offset = 0
     while offset < len(data):
         (step, entity_type, entity_id, x, y, x_vel, y_vel, pre_planned,
-         is_leader, leader_id, waypoint_id, border_mode, radius, event) = \*\*
+         is_leader, leader_id, waypoint_id, border_mode, radius, event) = \**\\**
             struct.unpack_from(HEADER_FMT, data, offset)
         offset += HEADER_SIZE
         neighbor_lists = {}
         for name in ("separation", "cohesion", "alignment",
                      "predator_avoid", "obstacle_avoid", "obstacle_contact"):
-            (count,) = struct.unpack_from("\<H", data, offset)
+            (count,) = struct.unpack_from("\\\<H", data, offset)
             offset += 2
             ids = struct.unpack_from(f"<{count}I", data, offset) if count else ()
-            offset += 4 \* count
+            offset += 4 \** count*
             neighbor_lists[name] = ids
         yield {
             "step": step, "entity_type": entity_type, "entity_id": entity_id,
@@ -1883,11 +2036,11 @@ valid foreign keys even after removal.
 
 ### Reconstructing state at a given step
 
--   \\*\\*\\*\\*Boids/predators:\\*\\*\\*\\* filter rows/records where
+-   \\\**\\\\**\\\**\\\\**Boids/predators:\\\**\\\\**\\\**\\\\** filter rows/records where
 
     `step == N`.
 
--   \\*\\*\\*\\*Obstacles active at step N:\\*\\*\\*\\* for each `entity_id`,
+-   \\\**\\\\**\\\**\\\\**Obstacles active at step N:\\\**\\\\**\\\**\\\\** for each `entity_id`,
 
     find its `created` record's step and (if present) its
 
@@ -1921,7 +2074,7 @@ byte-identical CSV and bin file --- this is what makes
 
 -   Python 3.10+
 
--   [`pygame`](https\://www.pygame.org/) (`pip install pygame`)
+-   [`pygame`](https\\://www.pygame.org/) (`pip install pygame`)
 
 The GNN pipeline additionally requires PyTorch. For the simulator alone, no third-party dependencies beyond Pygame --- `Experiments.py` uses only
 
